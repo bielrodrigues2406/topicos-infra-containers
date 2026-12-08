@@ -62,10 +62,14 @@ spec:
                 secretKeyRef:
                   name: cadernocc-db
                   key: password
-            # Produção exige uma origem HTTPS; no laboratório ela só aparece
-            # nos links canônicos das páginas públicas.
+            # O CadernoCC recusa gravações (POST) vindas de outra origem que não
+            # APP_ORIGIN. O laboratório é acessado por http://localhost:8080
+            # (port-forward), sem HTTPS; em modo de produção a aplicação exige
+            # uma origem HTTPS, por isso o laboratório roda em modo development.
+            - name: NODE_ENV
+              value: development
             - name: APP_ORIGIN
-              value: https://cadernocc.local
+              value: http://localhost:8080
             - name: TRUST_PROXY
               value: "0"
             # Sem download das provas do Inep: o laboratório usa o seed (50-seed-job.yaml).

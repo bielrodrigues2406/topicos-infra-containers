@@ -236,6 +236,7 @@ minikube stop
 
 ## Limitações conhecidas
 
+- A aplicação roda com `NODE_ENV=development` e `APP_ORIGIN=http://localhost:8080`: o CadernoCC só aceita gravações vindas da própria origem e, em modo de produção, exige HTTPS, que o laboratório não tem.
 - O PostgreSQL tem uma réplica só: banco relacional não escala horizontalmente com o HPA.
 - O volume `/data` é `ReadWriteOnce`. Várias réplicas o compartilham apenas porque o minikube tem um nó; em vários nós seria preciso `ReadWriteMany` ou armazenamento de objetos.
 - O limite de requisições da API do CadernoCC (`apps/api/src/request-limit.ts`) é contado na memória de cada pod: com N réplicas, o limite efetivo por IP é N vezes maior.
