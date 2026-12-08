@@ -23,6 +23,7 @@ constrói a imagem dentro do minikube.
 | `30-app.yaml` | Deployment + Service | Aplicação (API + site), limites, probes e volume `/tmp` limitado |
 | `40-hpa.yaml` | HorizontalPodAutoscaler | 1 a 4 réplicas por CPU (60%) ou memória (80%) |
 | `50-seed-job.yaml` | Job | Migrations e questões demonstrativas |
+| `60-conteudo-job.yaml` | Job | (Opcional) Provas oficiais do Inep e cadernos da página inicial |
 | `90-carga.yaml` | Job | Gerador de carga HTTP por 4 minutos |
 
 Limites por container (valores calibrados com medições do próprio app: cerca de
@@ -121,6 +122,22 @@ kubectl apply -f k8s/50-seed-job.yaml
 ```bash
 kubectl -n cadernocc wait --for=condition=complete job/cadernocc-seed --timeout=180s && kubectl -n cadernocc logs job/cadernocc-seed
 ```
+
+### 6b. (Opcional) Carregar as provas oficiais
+
+A página inicial só mostra os cadernos que têm questões oficiais. Este Job baixa
+do Inep as provas e os gabaritos conferidos no repositório do CadernoCC e publica
+as questões. Precisa de internet e pode levar vários minutos.
+
+```bash
+kubectl apply -f k8s/60-conteudo-job.yaml
+```
+
+```bash
+kubectl -n cadernocc logs -f job/cadernocc-conteudo
+```
+
+Ao terminar, recarregue a página depois de cerca de um minuto (a lista de cadernos tem cache de 60 segundos).
 
 ### 7. Abrir no navegador
 
